@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VidKid — Videos by Kids, for Kids</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0a0a0f;font-family:'Segoe UI',Arial,sans-serif;color:#fff;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:rgba(10,10,15,0.97);border-bottom:1px solid rgba(255,255,255,0.07);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);}
+.logo{font-size:1.7rem;font-weight:900;background:linear-gradient(135deg,#ff6b6b,#ffd93d,#ff9f43);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;}
+.nav-right{display:flex;gap:16px;align-items:center;}
+.nav-link{color:#888;text-decoration:none;font-size:0.82rem;font-weight:700;}
+.nav-btn{padding:8px 20px;background:linear-gradient(135deg,#ff6b6b,#ffd93d);border:none;border-radius:50px;font-size:0.8rem;font-weight:900;color:#000;cursor:pointer;text-decoration:none;}
+
+/* HERO */
+.hero{padding:80px 40px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,107,0.12),transparent 70%);}
+.hero-badge{display:inline-block;padding:6px 18px;background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.3);border-radius:50px;font-size:0.65rem;font-weight:800;letter-spacing:3px;color:#ff6b6b;margin-bottom:24px;}
+.hero h1{font-size:3.5rem;font-weight:900;margin-bottom:16px;line-height:1.1;}
+.hero h1 span{background:linear-gradient(135deg,#ff6b6b,#ffd93d,#ff9f43);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{color:#666;font-size:1rem;margin-bottom:36px;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.8;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-main{padding:14px 36px;background:linear-gradient(135deg,#ff6b6b,#ffd93d);border:none;border-radius:50px;font-size:0.9rem;font-weight:900;color:#000;cursor:pointer;text-decoration:none;}
+.btn-ghost{padding:14px 36px;background:transparent;border:2px solid rgba(255,255,255,0.15);border-radius:50px;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;text-decoration:none;}
+
+/* GRID */
+.section{padding:60px 40px;max-width:1200px;margin:0 auto;}
+.section-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.section-title{font-size:1.1rem;font-weight:900;letter-spacing:1px;}
+.see-all{font-size:0.75rem;color:#ff6b6b;text-decoration:none;font-weight:700;}
+.video-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.video-card{border-radius:16px;overflow:hidden;cursor:pointer;transition:transform 0.2s;}
+.video-card:hover{transform:translateY(-4px);}
+.video-thumb{width:100%;aspect-ratio:16/9;background:#111;position:relative;overflow:hidden;}
+.video-thumb iframe{width:100%;height:100%;border:none;pointer-events:none;}
+.video-thumb .play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);opacity:0;transition:opacity 0.2s;}
+.video-card:hover .play-overlay{opacity:1;}
+.play-btn{width:48px;height:48px;background:rgba(255,255,255,0.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.video-info{padding:12px 4px;}
+.video-title{font-size:0.82rem;font-weight:700;margin-bottom:6px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.video-meta{display:flex;align-items:center;gap:8px;}
+.video-avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;}
+.video-channel{font-size:0.72rem;color:#666;font-weight:600;}
+.video-views{font-size:0.68rem;color:#444;margin-left:auto;}
+
+/* CATEGORIES */
+.cats{display:flex;gap:10px;margin-bottom:40px;overflow-x:auto;padding-bottom:4px;}
+.cats::-webkit-scrollbar{display:none;}
+.cat{padding:8px 20px;border-radius:50px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;border:1px solid rgba(255,255,255,0.1);color:#888;background:transparent;transition:all 0.2s;}
+.cat.active,.cat:hover{background:linear-gradient(135deg,#ff6b6b,#ffd93d);color:#000;border-color:transparent;}
+
+/* UPLOAD MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal{background:#111118;border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:36px;max-width:520px;width:100%;}
+.modal h3{font-size:1.2rem;font-weight:900;margin-bottom:6px;}
+.modal p{font-size:0.78rem;color:#555;margin-bottom:24px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:0.7rem;font-weight:800;color:#666;letter-spacing:1px;margin-bottom:6px;}
+.field input,.field select,.field textarea{width:100%;padding:12px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:0.88rem;outline:none;font-family:inherit;}
+.field textarea{resize:vertical;min-height:80px;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(255,107,107,0.5);}
+.field select option{background:#111;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.cancel-btn{padding:10px 20px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:50px;font-size:0.78rem;font-weight:900;color:#fff;cursor:pointer;}
+.submit-btn{padding:10px 24px;background:linear-gradient(135deg,#ff6b6b,#ffd93d);border:none;border-radius:50px;font-size:0.78rem;font-weight:900;color:#000;cursor:pointer;}
+.error{background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.3);border-radius:10px;padding:10px 14px;font-size:0.78rem;color:#ff6b6b;margin-bottom:16px;display:none;}
+
+/* WATCH PAGE */
+#watchPage{display:none;position:fixed;inset:0;background:#0a0a0f;z-index:200;overflow-y:auto;}
+.watch-inner{max-width:1000px;margin:0 auto;padding:24px 40px 60px;}
+.watch-back{display:inline-flex;align-items:center;gap:8px;color:#888;font-size:0.8rem;font-weight:700;cursor:pointer;margin-bottom:20px;border:none;background:none;}
+.watch-player{width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-bottom:20px;}
+.watch-player iframe{width:100%;height:100%;border:none;}
+.watch-title{font-size:1.4rem;font-weight:900;margin-bottom:12px;}
+.watch-meta{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.watch-channel{display:flex;align-items:center;gap:10px;flex:1;}
+.watch-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.watch-channel-name{font-size:0.9rem;font-weight:800;}
+.watch-channel-subs{font-size:0.72rem;color:#555;}
+.follow-btn{padding:8px 20px;border-radius:50px;font-size:0.75rem;font-weight:900;cursor:pointer;border:none;}
+.follow-btn.following{background:rgba(255,255,255,0.08);color:#fff;}
+.follow-btn.not-following{background:linear-gradient(135deg,#ff6b6b,#ffd93d);color:#000;}
+.watch-actions{display:flex;gap:10px;}
+.action-btn{padding:8px 18px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:50px;font-size:0.78rem;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.action-btn.liked{background:rgba(255,107,107,0.2);border-color:rgba(255,107,107,0.4);color:#ff6b6b;}
+.watch-desc{font-size:0.85rem;color:#666;line-height:1.8;margin-bottom:32px;background:rgba(255,255,255,0.03);padding:16px;border-radius:12px;}
+
+/* COMMENTS */
+.comments-section h4{font-size:0.85rem;font-weight:900;letter-spacing:1px;margin-bottom:16px;}
+.comment-box{display:flex;gap:12px;margin-bottom:24px;}
+.comment-input{flex:1;padding:10px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:50px;color:#fff;font-size:0.82rem;outline:none;font-family:inherit;}
+.comment-input:focus{border-color:rgba(255,107,107,0.4);}
+.comment-send{padding:10px 20px;background:linear-gradient(135deg,#ff6b6b,#ffd93d);border:none;border-radius:50px;font-size:0.78rem;font-weight:900;color:#000;cursor:pointer;}
+.comment{display:flex;gap:10px;margin-bottom:16px;}
+.comment-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;}
+.comment-body{flex:1;}
+.comment-user{font-size:0.75rem;font-weight:800;margin-bottom:3px;}
+.comment-text{font-size:0.82rem;color:#888;line-height:1.6;}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:#333;}
+.empty-icon{font-size:3rem;margin-bottom:12px;}
+.empty-text{font-size:0.85rem;color:#444;}
+
+footer{padding:40px;text-align:center;border-top:1px solid rgba(255,255,255,0.05);}
+footer p{font-size:0.7rem;color:#333;letter-spacing:2px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showHome()">▶ VidKid</div>
+  <div class="nav-right">
+    <a href="#" class="nav-link" id="navUser" style="display:none"></a>
+    <a href="https://oliveryvo-cmd.github.io/kidempire" class="nav-link" target="_blank">NexaKid</a>
+    <button class="nav-btn" id="uploadBtn" onclick="openUpload()" style="display:none">+ Upload</button>
+    <a href="login.html" class="nav-btn" id="joinBtn">Join Free</a>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="homePage">
+  <div class="hero">
+    <div class="hero-badge">🎬 VIDEOS BY KIDS · FOR KIDS</div>
+    <h1>Watch. Create.<br><span>Be Famous.</span></h1>
+    <p>The video platform made for kids. Upload your videos, build your channel, and get real followers.</p>
+    <div class="hero-btns">
+      <a href="signup.html" class="btn-main">🚀 Start Your Channel</a>
+      <a href="#videos" class="btn-ghost">Watch Videos ↓</a>
+    </div>
+  </div>
+
+  <div class="section" id="videos">
+    <div class="cats" id="catBar">
+      <button class="cat active" onclick="filterCat('all',this)">🔥 All</button>
+      <button class="cat" onclick="filterCat('gaming',this)">🎮 Gaming</button>
+      <button class="cat" onclick="filterCat('art',this)">🎨 Art</button>
+      <button class="cat" onclick="filterCat('science',this)">🔬 Science</button>
+      <button class="cat" onclick="filterCat('music',this)">🎵 Music</button>
+      <button class="cat" onclick="filterCat('comedy',this)">😂 Comedy</button>
+      <button class="cat" onclick="filterCat('sports',this)">⚽ Sports</button>
+      <button class="cat" onclick="filterCat('diy',this)">🛠️ DIY</button>
+    </div>
+
+    <div class="section-top">
+      <div class="section-title">TRENDING VIDEOS</div>
+    </div>
+    <div class="video-grid" id="videoGrid">
+      <div class="empty" style="grid-column:span 4">
+        <div class="empty-icon">🎬</div>
+        <div class="empty-text">Loading videos...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WATCH PAGE -->
+<div id="watchPage">
+  <div class="watch-inner">
+    <button class="watch-back" onclick="showHome()">← Back to VidKid</button>
+    <div class="watch-player"><iframe id="watchIframe" allowfullscreen allow="autoplay"></iframe></div>
+    <div class="watch-title" id="watchTitle"></div>
+    <div class="watch-meta">
+      <div class="watch-channel">
+        <div class="watch-avatar" id="watchAvatar"></div>
+        <div>
+          <div class="watch-channel-name" id="watchChannelName"></div>
+          <div class="watch-channel-subs" id="watchSubs"></div>
+        </div>
+        <button class="follow-btn not-following" id="watchFollowBtn" onclick="toggleFollow()">Follow</button>
+      </div>
+      <div class="watch-actions">
+        <button class="action-btn" id="likeBtn" onclick="toggleLike()">❤️ <span id="likeCount">0</span></button>
+      </div>
+    </div>
+    <div class="watch-desc" id="watchDesc"></div>
+    <div class="comments-section">
+      <h4>COMMENTS</h4>
+      <div class="comment-box" id="commentBox" style="display:none">
+        <input class="comment-input" id="commentInput" placeholder="Say something nice..."/>
+        <button class="comment-send" onclick="postComment()">Send</button>
+      </div>
+      <div id="commentsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal" style="display:none" onclick="if(event.target===this)closeUpload()">
+  <div class="modal">
+    <h3>🎬 Upload a Video</h3>
+    <p>Paste a YouTube link — your video will show on VidKid</p>
+    <div class="error" id="uploadError"></div>
+    <div class="field">
+      <label>YOUTUBE LINK</label>
+      <input type="url" id="ytUrl" placeholder="https://youtube.com/watch?v=..."/>
+    </div>
+    <div class="field">
+      <label>VIDEO TITLE</label>
+      <input type="text" id="vtitle" placeholder="Give your video a great title"/>
+    </div>
+    <div class="field">
+      <label>DESCRIPTION</label>
+      <textarea id="vdesc" placeholder="Tell people what this video is about..."></textarea>
+    </div>
+    <div class="field">
+      <label>CATEGORY</label>
+      <select id="vcat">
+        <option value="gaming">🎮 Gaming</option>
+        <option value="art">🎨 Art</option>
+        <option value="science">🔬 Science</option>
+        <option value="music">🎵 Music</option>
+        <option value="comedy">😂 Comedy</option>
+        <option value="sports">⚽ Sports</option>
+        <option value="diy">🛠️ DIY</option>
+        <option value="other">✨ Other</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeUpload()">Cancel</button>
+      <button class="submit-btn" id="uploadSubmitBtn" onclick="submitVideo()">Upload Video</button>
+    </div>
+  </div>
+</div>
+
+<footer><p>© 2026 VidKid · A NexaKid Product · Made by Oliver Vo · Age 10</p></footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, getDoc, updateDoc, arrayUnion, arrayRemove, serverTimestamp, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBF8NZvpjz8blZi4LL-Q7n-Q3Je73mZ5mo",
+  authDomain: "kid-stock-7a377.firebaseapp.com",
+  projectId: "kid-stock-7a377",
+  storageBucket: "kid-stock-7a377.firebasestorage.app",
+  messagingSenderId: "153069846242",
+  appId: "1:153069846242:web:bdae0c7bb120e9245228bb"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let currentVideoId = null;
+let currentFilter = 'all';
+let profiles = {};
+
+function ytId(url) {
+  const m = url.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function embedUrl(vidId) {
+  return `https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0`;
+}
+
+function thumbUrl(vidId) {
+  return `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
+}
+
+async function getProfile(uid) {
+  if (profiles[uid]) return profiles[uid];
+  const snap = await getDoc(doc(db, 'profiles', uid));
+  const p = snap.exists() ? snap.data() : { emoji: '⭐', color: '#ff6b6b', username: 'Kid' };
+  profiles[uid] = p;
+  return p;
+}
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (user) {
+    document.getElementById('joinBtn').style.display = 'none';
+    document.getElementById('uploadBtn').style.display = 'block';
+    document.getElementById('navUser').style.display = 'block';
+    document.getElementById('navUser').textContent = user.displayName || 'Me';
+    document.getElementById('commentBox').style.display = 'flex';
+  }
+});
+
+// Load videos
+const q = query(collection(db, 'videos'), orderBy('createdAt', 'desc'));
+onSnapshot(q, async snap => {
+  const videos = [];
+  for (const d of snap.docs) videos.push({ id: d.id, ...d.data() });
+  renderGrid(videos);
+});
+
+async function renderGrid(videos) {
+  const grid = document.getElementById('videoGrid');
+  const filtered = currentFilter === 'all' ? videos : videos.filter(v => v.category === currentFilter);
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty" style="grid-column:span 4"><div class="empty-icon">🎬</div><div class="empty-text">No videos yet — be the first to upload!</div></div>`;
+    return;
+  }
+  const cards = await Promise.all(filtered.map(async v => {
+    const p = await getProfile(v.uid);
+    return `<div class="video-card" onclick="watchVideo('${v.id}')">
+      <div class="video-thumb">
+        <img src="${thumbUrl(v.ytId)}" style="width:100%;height:100%;object-fit:cover;">
+        <div class="play-overlay"><div class="play-btn">▶</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-meta">
+          <div class="video-avatar" style="background:${p.color}">${p.emoji}</div>
+          <div class="video-channel">${p.username || 'Kid'}</div>
+          <div class="video-views">❤️ ${(v.likes||[]).length}</div>
+        </div>
+      </div>
+    </div>`;
+  }));
+  grid.innerHTML = cards.join('');
+}
+
+window.filterCat = function(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  // re-trigger snapshot render by re-querying
+  getDocs(query(collection(db, 'videos'), orderBy('createdAt', 'desc'))).then(async snap => {
+    const videos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderGrid(videos);
+  });
+};
+
+window.watchVideo = async function(videoId) {
+  const snap = await getDoc(doc(db, 'videos', videoId));
+  if (!snap.exists()) return;
+  const v = { id: snap.id, ...snap.data() };
+  const p = await getProfile(v.uid);
+  currentVideoId = videoId;
+
+  document.getElementById('watchIframe').src = embedUrl(v.ytId);
+  document.getElementById('watchTitle').textContent = v.title;
+  document.getElementById('watchAvatar').textContent = p.emoji;
+  document.getElementById('watchAvatar').style.background = p.color;
+  document.getElementById('watchChannelName').textContent = p.username || 'Kid';
+  document.getElementById('watchDesc').textContent = v.description || '';
+  document.getElementById('likeCount').textContent = (v.likes || []).length;
+
+  // followers count
+  const followSnap = await getDocs(query(collection(db, 'follows'), where('followingUid', '==', v.uid)));
+  document.getElementById('watchSubs').textContent = followSnap.size + ' followers';
+
+  // like state
+  const liked = currentUser && (v.likes || []).includes(currentUser.uid);
+  document.getElementById('likeBtn').className = 'action-btn' + (liked ? ' liked' : '');
+
+  // follow state
+  if (currentUser) {
+    const fSnap = await getDocs(query(collection(db, 'follows'), where('followerUid','==',currentUser.uid), where('followingUid','==',v.uid)));
+    document.getElementById('watchFollowBtn').textContent = fSnap.empty ? 'Follow' : 'Following';
+    document.getElementById('watchFollowBtn').className = 'follow-btn ' + (fSnap.empty ? 'not-following' : 'following');
+  }
+
+  // load comments
+  loadComments(videoId);
+
+  document.getElementById('homePage').style.display = 'none';
+  document.getElementById('watchPage').style.display = 'block';
+  window.scrollTo(0, 0);
+};
+
+function loadComments(videoId) {
+  const q2 = query(collection(db, 'videos', videoId, 'comments'), orderBy('createdAt', 'asc'));
+  onSnapshot(q2, async snap => {
+    const list = document.getElementById('commentsList');
+    if (snap.empty) { list.innerHTML = '<div style="color:#444;font-size:0.8rem;">No comments yet. Be first!</div>'; return; }
+    const html = await Promise.all(snap.docs.map(async d => {
+      const c = d.data();
+      const p = await getProfile(c.uid);
+      return `<div class="comment">
+        <div class="comment-avatar" style="background:${p.color}">${p.emoji}</div>
+        <div class="comment-body">
+          <div class="comment-user">${p.username || 'Kid'}</div>
+          <div class="comment-text">${c.text}</div>
+        </div>
+      </div>`;
+    }));
+    list.innerHTML = html.join('');
+  });
+}
+
+window.postComment = async function() {
+  if (!currentUser || !currentVideoId) return;
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if (!text) return;
+  await addDoc(collection(db, 'videos', currentVideoId, 'comments'), {
+    uid: currentUser.uid,
+    text,
+    createdAt: serverTimestamp()
+  });
+  input.value = '';
+};
+
+window.toggleLike = async function() {
+  if (!currentUser || !currentVideoId) return;
+  const ref = doc(db, 'videos', currentVideoId);
+  const snap = await getDoc(ref);
+  const likes = snap.data().likes || [];
+  const liked = likes.includes(currentUser.uid);
+  await updateDoc(ref, { likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+  document.getElementById('likeCount').textContent = liked ? likes.length - 1 : likes.length + 1;
+  document.getElementById('likeBtn').className = 'action-btn' + (liked ? '' : ' liked');
+};
+
+window.toggleFollow = async function() {
+  if (!currentUser) { window.location.href = 'login.html'; return; }
+  const videoSnap = await getDoc(doc(db, 'videos', currentVideoId));
+  const targetUid = videoSnap.data().uid;
+  const q3 = query(collection(db, 'follows'), where('followerUid','==',currentUser.uid), where('followingUid','==',targetUid));
+  const existing = await getDocs(q3);
+  if (existing.empty) {
+    await addDoc(collection(db, 'follows'), { followerUid: currentUser.uid, followingUid: targetUid, createdAt: serverTimestamp() });
+    document.getElementById('watchFollowBtn').textContent = 'Following';
+    document.getElementById('watchFollowBtn').className = 'follow-btn following';
+  } else {
+    existing.forEach(d => d.ref.delete());
+    document.getElementById('watchFollowBtn').textContent = 'Follow';
+    document.getElementById('watchFollowBtn').className = 'follow-btn not-following';
+  }
+};
+
+window.showHome = function() {
+  document.getElementById('watchIframe').src = '';
+  document.getElementById('watchPage').style.display = 'none';
+  document.getElementById('homePage').style.display = 'block';
+  currentVideoId = null;
+};
+
+window.openUpload = function() {
+  if (!currentUser) { window.location.href = 'login.html'; return; }
+  document.getElementById('uploadModal').style.display = 'flex';
+};
+window.closeUpload = function() {
+  document.getElementById('uploadModal').style.display = 'none';
+};
+
+window.submitVideo = async function() {
+  const url = document.getElementById('ytUrl').value.trim();
+  const title = document.getElementById('vtitle').value.trim();
+  const desc = document.getElementById('vdesc').value.trim();
+  const cat = document.getElementById('vcat').value;
+  const err = document.getElementById('uploadError');
+  const btn = document.getElementById('uploadSubmitBtn');
+  err.style.display = 'none';
+
+  if (!url || !title) { err.textContent = 'Please fill in the link and title!'; err.style.display = 'block'; return; }
+  const vid = ytId(url);
+  if (!vid) { err.textContent = 'That doesn\'t look like a valid YouTube link!'; err.style.display = 'block'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Uploading...';
+  await addDoc(collection(db, 'videos'), {
+    uid: currentUser.uid,
+    ytId: vid,
+    title,
+    description: desc,
+    category: cat,
+    likes: [],
+    createdAt: serverTimestamp()
+  });
+  btn.disabled = false;
+  btn.textContent = 'Upload Video';
+  closeUpload();
+  document.getElementById('ytUrl').value = '';
+  document.getElementById('vtitle').value = '';
+  document.getElementById('vdesc').value = '';
+};
+</script>
+</body>
+</html>
